@@ -17,8 +17,7 @@ A texture recognition model
 ## Model and training code
 
 The SF-ViM implementation is in `models/networkbase.py`
-(`DualBranchFusionNet`). `train.py` is the training and evaluation
-entry point for the complete SF-ViM model.
+(`DualBranchFusionNet`).
 
 ### Environment
 
@@ -36,20 +35,4 @@ pip install -r requirements.txt
 Obtain the ViM-S ImageNet-1K weights from the
 [official release](https://github.com/hustvl/Vim#model-weights).
 
-### Example
-
-For DTD, place images under `datasets/dtd/images/<class>/`.
-The loader reads the released DTD split files under `Datasets_need`.
-For KTH-TIPS2-b, place images under `datasets/KTH-TIPS2-b/` with the
-same relative paths as the released KTH lists. Set `--fold` to choose
-the partition.
-
-```bash
-python train.py --dataset dtd --fold 1 --data_dir ./datasets \
-  --vim_pretrained ./checkpoints/vim_s_midclstok_80p5acc.pth \
-  --lr 0.001 --weight_decay 0.05 --mixup --labelsmoothing
-```
-
-The training entry point retains the existing monitoring protocol.
-DTD and GTOS-Mobile use their evaluation split for monitoring.
-The FMD entry point generates stratified folds internally.
+Dataset split lists are provided under Datasets_need.
