@@ -1,0 +1,10 @@
+numpy<2
+Pillow
+timm>=0.9.12,<2
+einops
+matplotlib
+scikit-learn
+seaborn
+opencv-python-headless
+tensorboard
+tqdm
