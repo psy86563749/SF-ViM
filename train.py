@@ -70,13 +70,10 @@ def parse_args():
                         help='KTH数据集的折数（1-4）')
 
     # 模型参数
-    parser.add_argument('--backbone', type=str, default='vim_small',
-                        choices=['resnet18', 'resnet50', 'mobilenetv2', 'vim_tiny', 'vim_small', 'vim_base', 'deit3_small', 'deit3_small_384','mobilevit_xs'],
-                        help='骨干网络架构')
+    parser.set_defaults(backbone='vim_small', mobilevit_pretrained=None,
+                        mode='full', cross_attn_mode='both', phase_mode='direct')
     parser.add_argument('--pretrained', action='store_true', default=True,
                         help='使用预训练的骨干网络')
-    parser.add_argument('--mobilevit_pretrained', type=str, default='./checkpoints/checkpoint_ema_best.pt',
-                        help='MobileViT预训练权重路径')
     # 训练参数
     parser.add_argument('--epochs', type=int, default=300,
                         help='训练轮数')
@@ -141,14 +138,6 @@ def parse_args():
 
     parser.add_argument('--vim_pretrained', type=str, default='./checkpoints/vim_s_midclstok_80p5acc.pth',
                         help='ViM预训练权重路径')
-    parser.add_argument('--cross_attn_mode', type=str, default='both',
-                        choices=['both', 's2f', 'f2s','none'],
-                        help='交叉注意力消融模式: both(完整双向), s2f(只有S2F路径), f2s(只有F2S路径)')
-    parser.add_argument('--mode',type=str,default='full',
-                        choices=['full','vim_only','spatial_only','frequency_only','full_no_crossattn','dual_spatial','dual_frequency'])
-    parser.add_argument('--phase_mode', type=str, default='direct',
-                        choices=['direct', 'circular'],
-                        help='相位表示: direct为原始主值相位，circular为(cos P, sin P)周期表示')
 
     parser.add_argument('--generate_tsne', action='store_true', default=False,
                         help='是否生成t-SNE可视化图')

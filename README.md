@@ -18,8 +18,7 @@ A texture recognition model
 
 The SF-ViM implementation is in `models/networkbase.py`
 (`DualBranchFusionNet`). `train.py` is the training and evaluation
-entry point, and `benchmark_table2.py` measures model complexity and
-inference cost.
+entry point for the complete SF-ViM model.
 
 ### Environment
 
@@ -47,13 +46,10 @@ the partition.
 
 ```bash
 python train.py --dataset dtd --fold 1 --data_dir ./datasets \
-  --backbone vim_small --vim_pretrained ./checkpoints/vim_s_midclstok_80p5acc.pth \
+  --vim_pretrained ./checkpoints/vim_s_midclstok_80p5acc.pth \
   --lr 0.001 --weight_decay 0.05 --mixup --labelsmoothing
-python benchmark_table2.py --settings 6 7 8 11 --params-only
 ```
 
 The training entry point retains the existing monitoring protocol.
 DTD and GTOS-Mobile use their evaluation split for monitoring.
 The FMD entry point generates stratified folds internally.
-`complexity_metrics.py` documents the operation-counting convention
-and exclusions.

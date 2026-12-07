@@ -72,21 +72,12 @@ class SELayer(nn.Module):
 
 
 class Frequency_Spectrum_Dynamic_Aggregation(nn.Module):
-    """Frequency-spectrum aggregation with selectable phase representation.
-
-    ``direct`` reproduces the original implementation exactly. ``circular``
-    encodes the principal phase on the unit circle before predicting the phase
-    residual, so phases that differ by 2*pi have the same network input.
-    """
+    """Enhance Fourier magnitude and phase in separate streams."""
 
     def __init__(self, nc, phase_mode='direct'):
         super(Frequency_Spectrum_Dynamic_Aggregation, self).__init__()
-        if phase_mode not in {'direct', 'circular'}:
-            raise ValueError(
-                f"Unsupported phase_mode: {phase_mode}. "
-                "Expected 'direct' or 'circular'."
-            )
-        self.phase_mode = phase_mode
+        if phase_mode != 'direct':
+            raise ValueError('This release supports direct phase processing only.')
         self.processmag = nn.Sequential(
             nn.Conv2d(nc, nc, 1, 1, 0),
             nn.LeakyReLU(0.1, inplace=True),
@@ -97,22 +88,13 @@ class Frequency_Spectrum_Dynamic_Aggregation(nn.Module):
             nn.LeakyReLU(0.1, inplace=True),
             SELayer(channel=nc),
             nn.Conv2d(nc, nc, 1, 1, 0))
-        if self.phase_mode == 'circular':
-            self.phase_projection = nn.Conv2d(2 * nc, nc, 1, 1, 0)
 
     def forward(self, x):
         ori_mag = torch.abs(x)
         ori_pha = torch.angle(x)
         mag = self.processmag(ori_mag)
         mag = ori_mag + mag
-        if self.phase_mode == 'circular':
-            circular_phase = torch.cat(
-                [torch.cos(ori_pha), torch.sin(ori_pha)], dim=1
-            )
-            phase_input = self.phase_projection(circular_phase)
-        else:
-            phase_input = ori_pha
-        pha = ori_pha + self.processpha(phase_input)
+        pha = ori_pha + self.processpha(ori_pha)
         real = mag * torch.cos(pha)
         imag = mag * torch.sin(pha)
         x_out = torch.complex(real, imag)
